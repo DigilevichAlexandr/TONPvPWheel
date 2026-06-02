@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tonpvp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tonpvp_prod_change_me}
+      POSTGRES_DB: tonpvp_wheel
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: production
+      API_PORT: 3001
+      JWT_SECRET: ${JWT_SECRET}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      DATABASE_URL: postgresql://tonpvp:${POSTGRES_PASSWORD:-tonpvp_prod_change_me}@postgres:5432/tonpvp_wheel
+      REDIS_URL: redis://redis:6379
+      USE_SQLITE: "false"
+      TEST_MODE: ${TEST_MODE:-false}
+      PLATFORM_FEE_PERCENT: 5
+      MIN_BET_TON: 0.1
+      MAX_BET_TON: 100
+      ROUND_DURATION_SEC: 60
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:3001}
+      NEXT_PUBLIC_TEST_MODE: ${NEXT_PUBLIC_TEST_MODE:-false}
+      NEXT_PUBLIC_TON_MANIFEST_URL: ${PUBLIC_WEB_URL:-http://localhost:3000}/tonconnect-manifest.json
+    ports:
+      - "80:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
