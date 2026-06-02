@@ -2,6 +2,10 @@
 
 Telegram Mini App — PvP-колесо с ставками в TON / Stars / Gifts, Provably Fair, рефералами, турнирами и админкой.
 
+**Репозиторий:** https://github.com/DigilevichAlexandr/TONPvPWheel
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/DigilevichAlexandr/TONPvPWheel)
+
 ## Стек
 
 | Слой | Технологии |
